@@ -252,7 +252,7 @@ Four systems of deliberately different shape, each built end to end by one engin
 | **Stack** | FastAPI, SQLAlchemy 2 async, PostgreSQL 16, Celery/Redis · React 18 | Python, PostgreSQL + pgvector, LangGraph, LiveKit · React, TypeScript | Python API, Celery, PostgreSQL, Valkey, nginx edge | FastAPI, PostgreSQL 16, Valkey · Next.js 15 (SSR), React admin |
 | **Scale & tests** | 816 test cases in 189 modules (collector-verified) + Playwright | 550,000+ lines · 7,036 backend tests on real PostgreSQL and Valkey · 500+ API operations | ~400 pentest regression tests · 45 Playwright E2E specs | 1,124 backend + 1,027 frontend tests · 17 Playwright visual/a11y specs |
 | **Notable engineering** | Advisory locks, transactional outbox, 49-code RBAC matrix checked by CI against every router | Mutation testing: tests catch 89.6% of planted bugs in 13 key modules · 200 concurrent voice sessions at p95 3.59 s on one 8 vCPU / 16 GB machine · voice reply 2.7–3.1 s median on real providers | PostgreSQL RLS forced per request · 475 req/s through the API (p95 22 ms), 700+ at the edge, on one 2 vCPU / 4 GB VPS · SBOM and licence gate in CI | 20-block page builder · SSR for search visibility · WCAG AA |
-| **Elapsed, one engineer** | Feb → Apr 2026 | Jun → Oct 2026 | Aug → Nov 2026 | Jul → Aug 2026 |
+| **Elapsed, one engineer** | Feb → Apr 2026 | Jun → Nov 2026 | Aug → Nov 2026 | Jul → Aug 2026 |
 | **Evidence** | Clone and measure: [github.com/alex-zaporozhan/medCore](https://github.com/alex-zaporozhan/medCore) | Client NDA · metrics measured at handover | Client NDA · load and pentest reports at handover | Shipped, source not published |
 
 Most of LEO's 44 laws exist because of a specific defect in one of these systems.

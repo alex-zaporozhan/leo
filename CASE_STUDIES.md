@@ -49,12 +49,12 @@ MedCore was the first end-to-end run of this process and the open reference buil
 
 | | |
 |---|---|
-| **Status** | Handed over in October 2026; in production with the client |
+| **Status** | Handover pack October 2026, delivered November 2026; in production with the client |
 | **Scale** | 550,000+ lines of code · 500+ API operations |
 | **Tests** | 7,036 backend tests on real PostgreSQL and Valkey · mutation testing on 13 key modules: the tests catch 89.6% of deliberately planted bugs (57.2% three weeks before handover) |
 | **Latency** | Voice reply 2.7–3.1 s median on real providers; of a ~3 s turn the server spends ~0.12 s of CPU, the rest is waiting on speech and model providers |
 | **Load** | 200 concurrent voice sessions at p95 3.59 s on one 8 vCPU / 16 GB machine, ceiling not reached (the requirement was 20–30); under overload, extra session starts are asked to retry, not failed |
-| **History** | June → October 2026 · one engineer |
+| **History** | June → November 2026 · one engineer |
 | **Stack** | Python, PostgreSQL with `pgvector`, RAG, LangGraph, LiveKit · React, TypeScript |
 | **Acceptance** | Every feature checked by the client under parallel load on a deliberately weak machine, so that races and queue defects surfaced before sign-off rather than after |
 
