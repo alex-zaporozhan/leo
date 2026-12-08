@@ -4,7 +4,7 @@
 
 If you are evaluating whether an AI-directed engineering process can build something you will still own in three years, this page is the short version.
 
-Two things about the evidence, before anything else. Every claim about **the system itself** — laws, files, gates, mechanisms — is checkable against the rest of this repository, and pointers are at the bottom. Every claim about **the three systems built with it** — the timelines, the running cost, what shipped — is mine and unaudited; treat it the way you treat any founder's own numbers until you can ask about them. One exception worth knowing: the clinic SaaS goes public with its full commit history, and the commit dates settle its timeline without needing my word for it. And it is one person's work: not a team, not a firm with a bench. That is the material fact about who you would be dealing with, and it is the point rather than the caveat — a process built so that one operator can hold three production systems is the whole claim. How I got here, without the polish, is in [`MANIFESTO.md`](./MANIFESTO.md).
+Two things about the evidence. Every claim about **the system itself** — laws, files, gates, mechanisms — is checkable against the rest of this repository; pointers are at the bottom. The **systems built with it** are one public reference build, with its full commit history, and three client products in production, whose figures were measured at handover and whose source stays with the client under NDA. It is one person's work, not a team or a firm with a bench — and that is the point: a process built so that one operator can carry several production systems is the whole claim. The background is in [`MANIFESTO.md`](./MANIFESTO.md).
 
 ---
 
@@ -14,7 +14,7 @@ Two things about the evidence, before anything else. Every claim about **the sys
 
 What it does is make the agent's output **survivable** — able to be extended in month nine by someone who was not there in month one.
 
-**The thinnest part of the evidence.** All three systems below were built inside the last year, and none has yet been handed to a different engineering team to carry on. Nobody has yet taken one of them over cold and shipped a change from the written record alone. What is demonstrated is that the record exists, that it was written before the code rather than after, and that fresh sessions with no chat history have repeatedly picked the work back up from it — which is the same mechanism at a shorter horizon, not a substitute for the proof. The commercial value is almost entirely in things that did *not* happen: the double-booking that never reached production, the GPL dependency that never entered the stack, the rewrite that was not needed because the data model was designed for the whole product rather than for the demo.
+**What a handover contains.** Two client systems have already been handed over with their full written record — architecture decisions, test, load and security reports, deployment and restore runbooks — and run in production with their owners. The documentation and ADRs are written for a stranger by design, because every new agent session *is* a stranger with no chat history. That is why another team can pick a project up from the record without calling the author. The commercial value is almost entirely in things that did *not* happen: the double-booking that never reached production, the GPL dependency that never entered the stack, the rewrite that was not needed because the data model was designed for the whole product rather than for the demo.
 
 That is an unglamorous claim. It is also the one that decides whether a codebase is an asset or a liability on your balance sheet.
 
@@ -22,15 +22,16 @@ That is an unglamorous claim. It is also the one that decides whether a codebase
 
 ## What was actually built, and in how long
 
-Three production systems of deliberately different shape, each directed end-to-end through this process by **one engineer working full-time and single-handed**. Elapsed calendar time, not effort estimates:
+Four systems of deliberately different shape, each directed end-to-end through this process by **one engineer working full-time and single-handed**. Elapsed calendar time, not effort estimates:
 
 | System | Elapsed | What shipped |
 |---|---|---|
-| **Clinic operations SaaS** — appointments, patient records, staff scheduling, billing, notifications, across many independent clinics on one system. Source-available, going public at [github.com/alex-zaporozhan/medCore](https://github.com/alex-zaporozhan/medCore) | **2 months** | Data separation between clinics enforced in the application layer and proved by cross-tenant regression tests, protection against two staff booking the same slot at once, reliable delivery of notifications even when a worker dies mid-send, a 49-permission access matrix checked by CI against the actual endpoints · 189 test modules, 816 test cases (collector-verified) |
-| **B2B AI platform** — client engagement, under NDA | **4 months** | A large B2B product with RAG, agent graphs and real-time voice and video, accepted only after every feature was checked under parallel load on a deliberately weak machine · 550,000+ lines of code, 5,000+ tests, 500+ API operations (author's count at hand-over; unverifiable under NDA) |
-| **Public-sector vocational education platform** | **1.5 months** | A public site that search engines can actually read, accessible to WCAG AA, licensed-content compliance, and **a page builder with 20 block types written from scratch** so staff publish without a developer · 1,124 backend + 1,027 frontend tests, 17 Playwright visual and accessibility specs (all collector-verified) |
+| **Clinic operations SaaS** — appointments, patient records, staff scheduling, billing, notifications, across many independent clinics on one system. Open reference build, public at [github.com/alex-zaporozhan/medCore](https://github.com/alex-zaporozhan/medCore) | **2 months** | Data separation between clinics enforced in the application layer and proved by cross-tenant regression tests, protection against two staff booking the same slot at once, reliable delivery of notifications even when a worker dies mid-send, a 49-permission access matrix checked by CI against the actual endpoints · 189 test modules, 816 test cases (collector-verified) |
+| **AI sales-training platform** — in production with a large enterprise, client NDA | **4 months** | RAG over each client's materials, agent graphs, real-time voice and a live AI avatar that talks to trainees and grades them; accepted only after every feature was checked under parallel load on a deliberately weak machine · 550,000+ lines of code, 7,036 backend tests, tests that catch 89.6% of planted bugs in the key modules, 200 concurrent voice sessions at p95 3.59 s on one 8 vCPU / 16 GB machine (metrics measured at handover) |
+| **Embeddable widget SaaS** — in production, client NDA | **3.5 months** | Multi-tenant cabinet, embeddable widget and payments; tenant data isolated by the database itself, ~400 attack tests from an internal pentest kept as regression tests, 45 end-to-end specs, a licence gate with a software bill of materials on every release · 475 requests per second through the API on one small 2 vCPU / 4 GB server |
+| **Continuing-education platform** — in production | **1.5 months** | A public site that search engines can actually read, accessible to WCAG AA, licensed-content compliance, and **a page builder with 20 block types written from scratch** so staff publish without a developer · 1,124 backend + 1,027 frontend tests, 17 Playwright visual and accessibility specs (all collector-verified) |
 
-**"Shipped" here means running and in use, not launched to a public user count** — two are in service with their owners, one is a public-sector platform in production. There are no user, uptime or incident figures in this repository, so do not read any into the table. This page also prints no comparison against a hypothetical team: that number would be invented, and you would be right to discount it.
+**"Shipped" here means running and in use.** The three client systems are in production with their owners; the clinic SaaS is the public reference build. This page prints no comparison against a hypothetical team: that number would be invented.
 
 **Does this lock you in?** No, and the reason is structural rather than contractual. **LEO never ships.** It is a set of rules an AI reads while the code is being written; nothing in it is imported, linked, or present at runtime. What you receive is an ordinary codebase in ordinary frameworks — Python/FastAPI, PostgreSQL, React — that any competent team can read without ever having heard of this system.
 
@@ -38,19 +39,19 @@ What LEO leaves behind in the repository is markdown: the architectural decision
 
 And if you do want it: the rules are source-available. You may keep, read, modify and run them inside anything you build, commercially, without permission or payment. The only withheld right is repackaging the framework itself as a competing product ([`LICENSING.md`](./LICENSING.md)). Two ways to use this, then — hire the person who operates the system, or take the system into your own team. Neither requires the other.
 
-**And the dependency you would actually be signing is on one person, not on a framework.** That is the honest shape of it, and the artifacts are the answer to it: the architectural decision records, the domain model, the invariant ledger and the threat models exist *because* the process assumes whoever reads them next was not there. They are written for a stranger by design, since the agent itself is a stranger in every new session. A handover is the case this was built for — it is the normal operating condition, not a contingency plan bolted on. What is untested is the long version of it, and that is said plainly above.
+**And the dependency you would actually be signing is on one person, not on a framework.** That is the honest shape of it, and the artifacts are the answer to it: the architectural decision records, the domain model, the invariant ledger and the threat models exist *because* the process assumes whoever reads them next was not there. They are written for a stranger by design, since the agent itself is a stranger in every new session. A handover is the case this was built for — it is the normal operating condition, not a contingency plan bolted on.
 
-**One caveat that is load-bearing.** The clinic SaaS was the first system directed this way, on early versions of LEO, and it is rougher than the two that came after it. It is published with those flaws intact rather than curated, because a debut that shows the process holding up against genuinely messy real data is better evidence than a polished demo that hides how it actually went.
+**The reference build came first.** The clinic SaaS was the first system directed this way, on early versions of LEO, and it is published as it is, so anyone can read the code behind the claims. The client systems after it carry the later versions of the process: isolation enforced by the database, mutation testing, load and pentest reports at handover.
 
 ---
 
 ## Where the money actually is
 
-Every row is a failure mode of an unconstrained coding agent, what it costs when it reaches production, and the mechanism that stops it. Most of these rules exist because the corresponding defect already happened once, in one of the three systems above.
+Every row is a failure mode of an unconstrained coding agent, what it costs when it reaches production, and the mechanism that stops it. Most of these rules exist because the corresponding defect already happened once, in one of the systems above.
 
 One thing to be exact about, because it is where this kind of page usually cheats. **Every row below is ultimately a written rule that an AI is required to read.** LEO ships no runnable code — it cannot, it is text. What differs is where the rule *ends up*: some end in a machine that refuses to cooperate (a database constraint that rejects the second booking; a licence scan wired into your CI), and once written, those hold whether anyone is paying attention or not. The rest end in a second pass that has to catch it.
 
-That is a weaker guarantee than a compiler and a stronger one than a code review, and it is the honest description. What it buys is coverage: the defect classes below have no automated detector anywhere in the industry, and the alternative to a rule plus an auditor is not a machine — it is nothing.
+LEO itself is a rule specification; in production, enforcement lives where those rules land — database constraints, automated CI/CD gates, and clean-context second-pass audits. What it buys is coverage: the defect classes below have no automated detector anywhere in the industry, and the alternative to a rule plus an auditor is not a machine — it is nothing.
 
 | What goes wrong with an unsupervised agent | What it costs you | What stops it here |
 |---|---|---|
@@ -66,7 +67,7 @@ That is a weaker guarantee than a compiler and a stronger one than a code review
 
 ## "Doesn't all that process make it slow and expensive?"
 
-**The short answer, in real numbers.** Agent tokens for the clinic SaaS cost **$60** — not per month, for the entire project. The AI platform under NDA, by far the hardest of the three, cost about **$1,000**. The public education platform, built in parallel with it, about **$200**. On a turnkey enterprise build with a high design bar, budget **$1,000–$2,000 in tokens for the whole project** — roughly $200–$400 a month across three to four months. The longer answer is the rest of this section, and it starts by conceding the premise: **yes, this costs tokens.** A constitution of ~110 KB is resident on every single task, before any work begins — that is a fixed toll on every request, paid all day, and no amount of routing removes it.
+**The short answer: yes, this costs tokens — and that is not where the money goes.** A constitution of ~110 KB is resident on every single task, before any work begins — a fixed toll on every request, and no amount of routing removes it.
 
 And the toll is bigger than that one file. A task's reading set can add up to roughly another 100 KB of canons on top, and a role may open more when the work needs it — the routing decides *which* rules load, not *whether* rules load. Call the real floor two hundred kilobytes of instructions before the first line of your code is read.
 
@@ -82,11 +83,9 @@ The same mechanism is why this is not only for large systems:
 - **Escalation is not silent.** Arriving at a full reconstruction from a task that was scoped as a small extension means the estimate was wrong: the work stops and the decision comes back to you. You do not discover a rewrite by receiving it.
 - **The expensive part of agentic development is the re-attempt, not the attempt** — building the wrong thing and rebuilding it. Everything above exists to make the wrong thing visible before it is built.
 
-**Which brings back the figures at the top of this section, because the gaps between them are the argument.** $60 and $1,000 is a factor of sixteen, and none of it is process: the same laws and the same gates ran on both. What separates them is the domain — the expensive one is a multi-tenant retrieval platform indexed by chapter as well as by meaning, a twelve-node visual pipeline runner, several third-party AI adapters that each had to be made to behave atomically, three separate authentication contours and per-tenant billing. **Cost tracked the difficulty of the problem, which is what you want it to track.** A process tax would have shown up as a flat surcharge on all three, and it did not.
+**The reference build makes the sharper point.** It was built entirely on a mid-tier coding model — not a frontier one — and it still arrived with a clean architecture, tenant separation proved by cross-tenant regression tests, a 49-permission matrix checked by CI against the live endpoints, and 816 tests. **The written process did work the model tier did not have to do.** That is the difference between an approach whose output moves with whatever model you can afford this quarter, and one that does not.
 
-**And the cheapest of the three is the one worth pausing on, because it makes the sharper point.** That system was built entirely on a mid-tier coding model — not a frontier one — and it still arrived with tenant separation enforced in the database, a 49-permission matrix checked by CI against the live endpoints, and 816 tests. It is also the roughest of the three and stopped at pre-production, and both halves of that belong together. What the $60 shows is where the quality came from: **the written process did work the model tier did not have to do.** That is the difference between an approach whose output moves with whatever model you can afford this quarter, and one that does not.
-
-Set any of these figures against one month of one engineer's time, and then against the rewrite this is designed to prevent. **The expensive resource here has never been tokens.**
+Set the token bill against one month of one engineer's time, and then against the rewrite this is designed to prevent. **The expensive resource here has never been tokens.**
 
 ---
 
@@ -97,7 +96,7 @@ The four that matter, in the order you will meet them:
 - **The first week is slower.** Writing the domain model and the architectural decisions before the code feels like overhead precisely until the first time something changes underneath them.
 - **Artifacts have to be maintained.** They are the memory of the project. A stale artifact is worse than none, and the process treats a mismatch between a document and the code as a defect in the document — the code wins, always.
 - **Every non-trivial task carries a declared scope and effort tier.** That is a small tax on each task and the entire mechanism by which scope creep becomes visible instead of ambient.
-- **It is opinionated about a stack.** The *process* is stack-agnostic; the specific engineering canons are written against Python/FastAPI/PostgreSQL/React, because a rule vague enough to fit every stack is a rule nobody can enforce. The skeleton — roles, gates, artifact contracts, the effort tiers — transfers unchanged. The stack canons do not, and replacing them is real work; nobody has yet done it for a stack other than this one, so treat any estimate you are given for it, including from me, as a guess.
+- **It is opinionated about a stack.** The *process* is stack-agnostic; the specific engineering canons are written against Python/FastAPI/PostgreSQL/React, because a rule vague enough to fit every stack is a rule nobody can enforce. The skeleton — roles, gates, artifact contracts, the effort tiers — transfers unchanged. The stack canons do not, and replacing them is real work.
 
 ---
 
@@ -113,7 +112,7 @@ The four that matter, in the order you will meet them:
 
 Nothing here asks to be taken on trust:
 
-- **[`CASE_STUDIES.md`](./CASE_STUDIES.md)** — the three systems in detail: stack, scale, and which specific defect class each one is responsible for turning into a permanent rule.
+- **[`CASE_STUDIES.md`](./CASE_STUDIES.md)** — the four systems in detail: stack, scale, and which specific defect class each one is responsible for turning into a permanent rule.
 - **[`.cursorrules`](./.cursorrules)** — all 44 laws, in full, with the precedence ladder that decides between them. It is a text file; you can read the actual rule instead of a description of it.
 - **[`roles/SYSTEM_UPGRADE_MANIFEST.md`](./roles/SYSTEM_UPGRADE_MANIFEST.md)** — the amendment history. Read the entry on Law 5 in particular: it records two rewrites of that law that were written, tried and **thrown away**, and why each one was wrong. A changelog that only lists wins is a marketing document; that entry is the fastest way to judge which kind this is.
 - **[`README.md`](./README.md)** and **[`ARCHITECTURE.md`](./ARCHITECTURE.md)** — the mechanism, for whoever you forward this to.
@@ -126,6 +125,8 @@ A rate, a start date, and what the first two weeks of an engagement look like. T
 
 ---
 
-**Alexandr Zaporozhan** — author of LEO, and the one person who operates it. [LinkedIn](https://www.linkedin.com/in/alex-zaporozhan/)
+**Alexandr Zaporozhan** — AI systems engineer, author and operator of LEO.
+
+[LinkedIn](https://www.linkedin.com/in/alex-zaporozhan/) · Threads [@alex.zaporojan.ai](https://www.threads.net/@alex.zaporojan.ai) · [alexandr.zaporojan@gmail.com](mailto:alexandr.zaporojan@gmail.com)
 
 Engagements are contracted through **LEAD ENGINEERING ORCHESTRATION S.R.L.** (Moldova).

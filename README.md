@@ -9,48 +9,40 @@
 [![Status: Production-tested](https://img.shields.io/badge/status-production--tested-brightgreen)](./CASE_STUDIES.md)
 [![Agent-agnostic](https://img.shields.io/badge/works%20with-Cursor%20%C2%B7%20Claude%20Code%20%C2%B7%20Windsurf%20%C2%B7%20Copilot-black)](#compatibility)
 
-[In brief](#in-brief) · [Sixty-second test](#sixty-second-test-before-you-read-any-further) · [What it looks like](#what-it-actually-looks-like) · [How it works](#how-it-works) · [Proof at scale](#proof-at-scale) · [Get started](#get-started) · [Business case](./BUSINESS_CASE.md) · [Steering the frontend](./GUIDE_FRONTEND_CONTROL.md) · [Manifesto](./MANIFESTO.md) · [License](#license)
+[LEO in brief](#leo-in-brief) · [Sixty-second test](#sixty-second-test-before-you-read-any-further) · [What it looks like](#what-it-actually-looks-like) · [How it works](#how-it-works) · [Proof at scale](#proof-at-scale) · [Get started](#get-started) · [Business case](./BUSINESS_CASE.md) · [Author & working together](#author--working-together) · [License](#license)
 
 </div>
 
 ---
 
-## In brief
+## LEO in brief
 
-Coding agents fail in four repeatable ways: they forget a decision made forty messages ago and re-make it differently; they skip the expensive 20% — the empty state, the error contract, the timeout on the outgoing call — because nothing made skipping it cost anything; they report "should work now" in the same tone as a verified fact; and nothing in a single-agent chat ever tells them no.
+Coding agents fail in four repeatable ways. They forget a decision made forty messages ago and re-make it differently. They skip the expensive 20% — the empty state, the error contract, the timeout on the outgoing call. They report "should work now" in the same tone as a verified fact. And nothing in a single-agent chat ever tells them no. None of this is a model-capability problem. It is a process problem — the one software engineering solved long ago with code review, QA and architecture sign-off.
 
-LEO is that missing process, written into the repository as rules the agent is loaded under:
+LEO is that process, written into the repository as rules the agent is loaded under: a `.cursorrules` constitution plus a **133-file role library** (~37,300 lines) in `roles/`.
 
-- **A router.** Every task resolves to one of 22 classes before anything is read; the class names the ≤6 files to open, in order. The cap does not grow with the library, so a 133-file library costs a landing page nothing it does not use.
-- **Numbered laws, a precedence ladder, a conflict registry.** 44 rules, most with an incident behind them. A reviewing pass can *cite* Law 11; it cannot cite "be careful with async." Where two laws collide, the collision is decided once and written down.
-- **Reflexes, not self-review.** Before every handoff the agent runs literal regexes over its own diff — an HTTP `await` with no `timeout=`, an animated layout property — and reports the count even when it is zero. The reviewer runs the same list.
-- **A second pass in a clean context.** The session that wrote the code reads its own intention back out of the file, so every delivered unit is re-audited by one that never saw it built.
-- **State, not history.** Decisions live in versioned artifacts the next session reads, not in a chat window that scrolls away.
-- **A human on the only lever that matters.** The agent never runs `git commit`, `push` or `merge` — Law 40 — and never rewrites its own rules without an explicit command.
+- **A router.** Every task resolves to one of **22 task classes** (`TC-00`…`TC-21`) before anything is read, and the class names the ≤6 files to open, in order. The cap does not grow with the library.
+- **44 numbered laws, a precedence ladder, a conflict registry.** Most laws have a production incident behind them. A reviewing pass can *cite* Law 11; it cannot cite "be careful with async."
+- **`@LEAD` and 22 specialist roles** with named jurisdictions — `@ARCH`, `@PRINCIPLE`, `@DEV`, `@QA_ARCH`, `@QA_VISUAL`, `@PENTEST`, `@AI_ENGINEER` and more. `@DEV` is the only role that writes code.
+- **Gates that need a file as proof**, never the agent's word.
+- **Reflexes.** Before every handoff the agent runs literal regexes over its own diff — an HTTP `await` with no `timeout=`, an animated layout property — and reports the count even when it is zero.
+- **A second pass in a clean context.** Every delivered unit is re-audited by a session that never saw it built.
+- **State, not history.** Decisions live in versioned artifacts the next session reads, not in a chat that scrolls away.
+- **A human on the publish lever.** The agent never runs `git commit`, `push` or `merge` (Law 40) and never rewrites its own rules without an explicit command.
 
-It has directed three shipped systems — one public and measurable, one under NDA, one in between — with the known defects of each listed in [`CASE_STUDIES.md`](./CASE_STUDIES.md). The rest of this page is the detail; the one-minute test below is the proof.
+It has directed four systems: an open-source reference build anyone can clone, and three client products now in production. See [Proof at scale](#proof-at-scale).
 
----
+> **This is the Public Edition** — the complete base methodology, free to read and use. My client work runs on a private, extended edition with additional laws and executable CI/CD harnesses.
 
-## TL;DR
+| LEO is | LEO is not |
+|---|---|
+| A **rules + role-prompt library** your coding agent loads as its system prompt / project rules | A Python/Node package, a CLI, or a hosted service |
+| A **process framework** — in the sense that Scrum, TOGAF or the C4 model are frameworks: a way of organizing work, not a runtime you execute | An IDE plugin or "AutoGPT with extra steps" |
+| **Agent-agnostic.** The constitution works as a system prompt anywhere; the on-demand role library needs an agent with file-read access — see [Compatibility](#compatibility) | Tied to one vendor or one model |
+| **Opinionated on purpose.** 44 laws, not 4 — "use your judgment" is exactly the instruction that produces context drift at scale | A generic "be a good assistant" prompt |
+| **Text you read, edit and own.** Every rule is a markdown file. You can delete a canon you don't need in five minutes | A black box, a fine-tuned model, or a magic prompt nobody can inspect |
 
-LEO is not a Python package and there is nothing to `pip install`. It is a **rule system**: a `.cursorrules` constitution plus a **133-file, ~37,300-line, ~299,000-word role library** (`roles/*.md`, including 5 niche-bootstrap packages under `roles/niches/`) that you hand to a coding agent — Cursor, Claude Code, Windsurf, or anything else with file-system/tool access that reads a system-prompt / project-rules file — instead of a one-line "you are a helpful senior engineer" prompt.
-
-Where a raw LLM agent free-improvises architecture, skips edge cases under time pressure, and silently forgets a decision it made 40 messages ago, LEO gives it:
-
-- **A single entry point** (`@LEAD`) that routes every request to the right specialist instead of one model trying to be architect, developer, and QA simultaneously in the same breath.
-- **A task router** that resolves every request into one of **22 task classes** (`TC-00`…`TC-21`) and names the ≤6 files to read *first*, in order — so the agent never opens a 133-file library wondering where to start, and never starts a screen without the canon that governs it.
-- **22 specialist roles** with narrow, named jurisdictions — `@ARCH`, `@DEV`, `@PRINCIPLE`, `@QA_ARCH`, `@QA_VISUAL`, `@PENTEST`, `@SEO`, `@DESIGN`, `@AI_ENGINEER`, and 13 more — so "who decides this" is never a coin flip.
-- **44 Absolute Laws** distilled from real production incidents (double-booked appointments, zombie Celery workers, leaked UUIDs in a UI, a `Promise.all` that silently ate an error) — so the same class of bug cannot recur, because the rule that would have caught it is now permanent.
-- **A gate protocol** that blocks the chain from advancing without a concrete artifact as proof — never on the agent's word alone.
-- **Reflexes** — before every handoff the agent runs a list of **literal greps over its own diff** (a forgotten `await`, a `Promise.all` with mutations, an entrance that animates opacity and nothing else, an animated layout property) and reports the count even when it is zero. The reviewing role runs the same greps: if the author ran them, the reviewer finds nothing.
-- **A second pass in a clean context** — every delivered unit is re-audited by an agent that never saw it being built, because the session that wrote the code is the worst possible judge of whether the code is finished.
-- **Artifacts instead of chat history** — every architectural decision, security threat model, and QA verdict lives in a versioned markdown file the *next* agent session reads before doing anything, closing the single biggest failure mode of long-running agentic work: **context drift**.
-
-LEO has directed the engineering of three shipped production systems across a multi-tenant healthcare SaaS, a B2B AI platform under client NDA, and a public-facing marketing + CMS platform. See [Proof at scale](#proof-at-scale).
-
-> **Evaluating this as a business decision rather than a technical one?** [`BUSINESS_CASE.md`](./BUSINESS_CASE.md) is the one-page version: what shipped and in how long, where the money actually is, what adopting it costs, and what it does not do.
-
+> **Evaluating this as a business decision?** [`BUSINESS_CASE.md`](./BUSINESS_CASE.md) is the short version: what shipped and in how long, where the money is, and what adoption costs.
 
 ---
 
@@ -74,7 +66,7 @@ The most common reason people bounce off, and the answer surprised me too: **no,
 
 The router opens two or three files per task and caps at six. That cap does not move when the library grows, so the library's size never enters the cost of any individual task. A landing page never touches the async-workers canon, the data-integrity canon, the security gate protocol, or eighteen of the twenty-two roles.
 
-A plain landing page with a light backend, run end to end through the full routed system — spec, architecture record, development plan, backend, frontend, QA pass, deployable CI, design passport — came to roughly **30–40% of one month's Cursor subscription**. Self-reported, on my own projects, and it holds only when the specification is settled before code starts, because the thing that actually runs up an agent bill is not project size. It is U-turns: re-deciding something forty files already assumed.
+A plain landing page with a light backend, run end to end through the full routed system — spec, architecture record, development plan, backend, frontend, QA pass, deployable CI, design passport — came to roughly **30–40% of one month's Cursor subscription**. It holds only when the specification is settled before code starts, because the thing that actually runs up an agent bill is not project size. It is U-turns: re-deciding something forty files already assumed.
 
 Small project with a vague brief costs more than a medium project with a real one. That is the whole economics of this.
 
@@ -140,35 +132,6 @@ missed, and the next prompt re-opens it.
 
 ---
 
-## Why this exists
-
-Autonomous coding agents fail in a very specific, very boring way. Not by writing bad syntax — modern LLMs write syntactically fine code all day. They fail by:
-
-- **Forgetting the decision they made an hour ago** and quietly re-deciding it differently three files later (context drift).
-- **Skipping the boring 20%** — the empty state, the error contract, the race condition, the timeout on the outgoing call — because nothing in the prompt made skipping it *expensive*.
-- **Hallucinating confidence.** "Most likely implemented," "should work now," "practically done" — phrases that mean *I did not check*, delivered with the same tone as a verified fact.
-- **Never being told no.** A single-agent chat has no adversary, no auditor, no separate pair of eyes — so a hole in the logic ships exactly as fast as the happy path does. And the session that wrote the code cannot supply that second pair of eyes, because it remembers what it *meant* and reads its own intention back out of the file.
-
-None of this is a model-capability problem. It is a **process** problem — the same one software engineering solved decades ago with code review, QA, and architecture sign-off, and then re-broke the moment "just ask the AI" became a viable way to skip all three.
-
-LEO is that process, written down as a constitution the agent cannot talk itself out of, because it is loaded as its operating rules, not as a suggestion in a chat bubble.
-
----
-
-## What LEO actually is
-
-| LEO is | LEO is not |
-|---|---|
-| A **rules + role-prompt library** your coding agent loads as its system prompt / project rules | A Python/Node package, a CLI, or a hosted service |
-| A **process framework** — in the sense that Scrum, TOGAF, or the C4 model are frameworks: a way of organizing work, not a runtime you execute | A finished product, an IDE plugin, or "AutoGPT with extra steps" |
-| **Agent-agnostic.** The constitution (`.cursorrules`) works as a system prompt anywhere; the full on-demand role library needs an agent with file-read/tool access (Cursor, Claude Code, Windsurf, Copilot Workspace agent mode) — see [Compatibility](#compatibility) | Tied to one vendor or one model |
-| **Opinionated on purpose.** 44 Laws, not 4 — because "use your judgment" is exactly the instruction that produces context drift at scale | A generic "be a good assistant" prompt |
-| **Text you read, edit, and own.** Every rule is a markdown file in this repo. You can delete a canon you don't need in five minutes | A black box, a fine-tuned model, or a magic prompt nobody can inspect |
-
-If you came here expecting `npm install leo-orchestrator`, you'll be disappointed. If you came here because your AI pair programmer keeps forgetting what it decided two files ago and shipping a UUID in the UI, keep reading.
-
----
-
 ## How it works
 
 ### 1. One entry point, not one model wearing every hat
@@ -192,7 +155,7 @@ A 133-file rule library has an obvious failure mode: the agent does not know whi
 
 Three properties make this a router and not a whitelist: **it is a floor, never a ceiling** — any role may open any other file and say so; **a role may add to its class minimum but never drop from it**; and the router is **maintained by rule** — every canon must be reachable from a class or a categorical group, and every path named in it must resolve on disk, checked on entry to any `TC-20` task. A canon the router does not know about does not exist.
 
-### 3. Twenty-two roles with a real jurisdiction, not a personality
+### 3. `@LEAD` and twenty-two specialist roles with a real jurisdiction
 
 | Role | Owns | Typical veto power |
 |---|---|---|
@@ -299,41 +262,29 @@ Both halves are the argument. **A rule system fails silently in the direction no
 
 ## Proof at scale
 
-Three systems of deliberately different shape, each directed end-to-end through this process of meaningfully different shape — a regulated multi-tenant SaaS, an AI/agent platform, and a public marketing + CMS platform. Full write-up with stack, scale, and what LEO's gates actually caught: **[`CASE_STUDIES.md`](./CASE_STUDIES.md)**. The same three systems framed as cost, risk and elapsed time: **[`BUSINESS_CASE.md`](./BUSINESS_CASE.md)**.
+Four systems of deliberately different shape, each built end to end by one engineer through this process: an open-source reference build and three client deliveries now in production. Stack, scale and what the gates caught: **[`CASE_STUDIES.md`](./CASE_STUDIES.md)**. Cost, risk and elapsed time: **[`BUSINESS_CASE.md`](./BUSINESS_CASE.md)**.
 
-| | MedCore | B2B AI Platform (client NDA) | Public Education Platform |
-|---|---|---|---|
-| **Class** | Multi-tenant B2B clinic OS | AI/agent SaaS with real-time voice and video | Public site + CMS |
-| **Backend** | FastAPI, SQLAlchemy 2 async, PostgreSQL 16, Celery/Redis | Python, PostgreSQL + pgvector, RAG, LangGraph | FastAPI, SQLAlchemy 2 async, PostgreSQL 16, Valkey |
-| **Frontend** | React 18, Vite, Mantine, TanStack Query | React, TypeScript | Next.js 15 (SSR/SSG), React admin SPA |
-| **Notable engineering** | Tenant isolation, advisory locks, transactional outbox, 49-code RBAC matrix with CI-enforced router↔matrix inventory | Withheld under NDA | SEO-gated SSR, licensed-content compliance, WCAG AA, a 20-block-type page builder, a written `craft-lint` CI stage (Law 39) — on file, not the active pipeline |
-| **Test surface** | 189 pytest modules, 816 collected test cases (verified) + Playwright | 5,000+ tests across 550,000+ lines of code, 500+ API operations (author's count at hand-over) | 1,124 backend + 1,027 frontend Vitest cases (verified, all green) + 17 Playwright visual/a11y specs |
-| **Elapsed, one engineer** | 2 months | 4 months | 1.5 months, including the CMS page builder |
-| **Verifiable?** | **Yes** — clone and measure: [github.com/alex-zaporozhan/medCore](https://github.com/alex-zaporozhan/medCore) | **No** — client NDA; counts are the author's | Partially — shipped, not published |
+| | MedCore | AI sales-training platform | Embeddable widget SaaS | Education platform + CMS |
+|---|---|---|---|---|
+| **Status** | Open-source reference build | In production with a large enterprise | In production | In production |
+| **Class** | Multi-tenant clinic OS | AI platform: RAG, agent graphs, real-time voice and a live avatar | Multi-tenant SaaS: cabinet, embeddable widget, payments | Public site + block-based CMS |
+| **Stack** | FastAPI, SQLAlchemy 2 async, PostgreSQL 16, Celery/Redis · React 18 | Python, PostgreSQL + pgvector, LangGraph, LiveKit · React, TypeScript | Python API, Celery, PostgreSQL, Valkey, nginx edge | FastAPI, PostgreSQL 16, Valkey · Next.js 15 (SSR), React admin |
+| **Scale & tests** | 816 test cases in 189 modules (collector-verified) + Playwright | 550,000+ lines · 7,036 backend tests on real PostgreSQL and Valkey · 500+ API operations | ~400 pentest regression tests · 45 Playwright E2E specs | 1,124 backend + 1,027 frontend tests · 17 Playwright visual/a11y specs |
+| **Notable engineering** | Advisory locks, transactional outbox, 49-code RBAC matrix checked by CI against every router | Mutation testing: tests catch 89.6% of planted bugs in 13 key modules · 200 concurrent voice sessions at p95 3.59 s on one 8 vCPU / 16 GB machine · voice reply 2.7–3.1 s median on real providers | PostgreSQL RLS forced per request · 475 req/s through the API (p95 22 ms), 700+ at the edge, on one 2 vCPU / 4 GB VPS · SBOM and licence gate in CI | 20-block page builder · SSR for search visibility · WCAG AA |
+| **Elapsed, one engineer** | Feb → Apr 2026 | Jun → Oct 2026 | Aug → Nov 2026 | Jul → Aug 2026 |
+| **Evidence** | Clone and measure: [github.com/alex-zaporozhan/medCore](https://github.com/alex-zaporozhan/medCore) | Client NDA · metrics measured at handover | Client NDA · load and pentest reports at handover | Shipped, source not published |
 
-Those timings are self-reported and unaudited — treat them as you would any builder's own numbers. The commit history of the first system dates itself. Only the first system can be checked by anyone but the author; weigh the other two accordingly. What the three have in common is that most of LEO's 44 Laws exist because of a specific defect in one of them.
+Most of LEO's 44 laws exist because of a specific defect in one of these systems.
 
 ---
 
-## What LEO does not do
+## Scope & boundaries
 
-A rule system that never says "don't bother" is selling you something. The boundaries below are real and I would rather you hit them here than three weeks in.
-
-**It is not a kernel.** "Operating system" is a claim about *what it organizes*, not about *how strongly it enforces*. There is no preemption — nothing interrupts a running task, so a role that goes down a bad path goes all the way down it and the second-pass audit catches it afterwards. There is no memory protection — a role *can* read outside its jurisdiction; the boundary is a convention with a gate behind it, not a page table. There is no persistent process — nothing runs when nobody runs it. Cooperative, not enforced.
-
-**It does not make a weak model strong.** LEO removes a class of failure — drift, unearned confidence, unchecked work. It does not add capability the model does not have. A model that cannot write the code still cannot write it; it just stops claiming it did.
-
-**It costs planning time on purpose.** Ten to fifteen times more tokens go into specs, architecture records and plans than into generating code, and every batch gets an audit pass in a clean context on top of that. It is cheaper than discovering the plan through failed attempts at production prices — but it is not free, and if you want an agent that starts typing immediately, this is the wrong repository.
-
-**It will refuse you.** By design, and sometimes when you are right and in a hurry. See the sixty-second test above. Some people find that intolerable, and that is a legitimate preference rather than a misunderstanding.
-
-**It has no external oracle outside code.** This approach works because compilers, type checkers, database constraints and failing tests can contradict the model. I tried the same method on marketing — an 80-file rule system with no referee — and it collapsed into confident buzzwords. Wherever nothing can say *no*, none of this transfers.
-
-**It is opinionated about stack.** The canons assume Python/FastAPI, PostgreSQL, React/TypeScript, Celery/Redis, because specificity is what makes a rule enforceable. Swap the stack canons for your own; the process canons carry over unchanged.
-
-**It is not a package and there is no support contract.** It is text under a source-available licence, maintained by one person, and it changes when a production incident says it should.
-
-**It is unverified at team scale.** Everything here has been run by one operator on codebases he wrote. Whether the same rules survive five people with five mental models is an open question, and I have no data on it.
+- **Best fit:** products that have to live for months — multi-tenant SaaS, AI and RAG platforms, anything with money, permissions or concurrency.
+- **Not worth it:** a one-file script, an exploration where you don't yet know what you're building, a prototype you'll delete on Friday.
+- **Planning is the cost, on purpose.** Ten to fifteen times more tokens go into specs, architecture records and plans than into code. It is cheaper than discovering the plan through failed attempts at production prices.
+- **It removes failure classes, not model limits.** A model that cannot write the code still cannot; it stops claiming it did. The hard guarantees come from what the rules end in — database constraints, CI gates, the human publish gate.
+- **Opinionated stack, portable process.** The canons assume Python/FastAPI, PostgreSQL, React/TypeScript, Celery/Redis. Swap the stack canons; the process canons carry over. Run by one operator so far; team-scale use is untested.
 
 ---
 
@@ -437,13 +388,26 @@ Not in the strict OSI sense — see [License](#license) below. It is free to rea
 
 Full reasoning, a comparison against MIT / Apache-2.0 / CC-BY-NC-SA / PolyForm-Noncommercial, and how to request a commercial exception: **[`LICENSING.md`](./LICENSING.md)**.
 
+
 ---
 
-## About the author
+## Author & working together
 
-**Alexandr Zaporozhan** — author of LEO, and the one person who operates it. Three production systems were directed end-to-end through this process: a multi-tenant healthcare SaaS, an AI/agent platform, and a public-sector education platform ([`CASE_STUDIES.md`](./CASE_STUDIES.md)). Judge the artifacts, not the author: the code is readable at [medCore](https://github.com/alex-zaporozhan/medCore), and the sixty-second test above takes a minute.
+**Alexandr Zaporozhan** — AI systems engineer, author and operator of LEO, founder of **LEAD ENGINEERING ORCHESTRATION S.R.L.**
 
-[LinkedIn](https://www.linkedin.com/in/alex-zaporozhan/) · engagements through **LEAD ENGINEERING ORCHESTRATION S.R.L.** (Moldova)
+In the last six months three products built under this standard went to production: an enterprise AI sales-training platform (550,000+ lines, 7,000+ tests), an embeddable multi-tenant widget SaaS, and an education platform with its own CMS.
+
+What I build:
+- AI agents and RAG over company knowledge, real-time voice and avatar agents
+- multi-tenant SaaS: tenant isolation, payments, billing
+- custom CMS, page builders and admin panels; web apps and PWAs
+- taking AI-built MVPs to production
+
+Every engagement ends with a written handover: architecture records, test and load reports, deployment and restore runbooks.
+
+Contract through my company · remote, UTC+2
+
+[LinkedIn](https://www.linkedin.com/in/alex-zaporozhan/) · Threads [@alex.zaporojan.ai](https://www.threads.net/@alex.zaporojan.ai) · [alexandr.zaporojan@gmail.com](mailto:alexandr.zaporojan@gmail.com)
 
 ---
 
