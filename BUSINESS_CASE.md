@@ -53,6 +53,8 @@ One thing to be exact about, because it is where this kind of page usually cheat
 
 LEO itself is a rule specification; in production, enforcement lives where those rules land — database constraints, automated CI/CD gates, and clean-context second-pass audits. What it buys is coverage: the defect classes below have no automated detector anywhere in the industry, and the alternative to a rule plus an auditor is not a machine — it is nothing.
 
+![Why the author never grades its own work: reflex, blocking gates, clean-context audit](./.github/assets/leo-three-lines-of-defense.png)
+
 | What goes wrong with an unsupervised agent | What it costs you | What stops it here |
 |---|---|---|
 | It forgets a decision it made forty messages ago and quietly re-decides it differently | The slow, invisible one: a codebase with two contradictory answers to the same question, which nobody notices until a feature has to cross both | Decisions live in versioned files, not in chat history. A new session reads the file and inherits the decision instead of re-guessing it |

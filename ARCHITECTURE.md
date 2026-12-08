@@ -29,6 +29,8 @@ LEO/
     └── operations/             #   Deploy/CI runbooks, incident notes
 ```
 
+![How LEO prevents context drift: three layers — constitution, task router, artifacts on disk](./.github/assets/leo-three-layers.png)
+
 **Why this split matters for context engineering:** a single giant prompt degrades as it grows — instructions bury each other, and the model starts pattern-matching on proximity instead of relevance. LEO instead keeps one small, always-loaded constitution (`.cursorrules`) whose `TASK ROUTING` block hands off to `roles/RAG_CANON.md` §2 — the task router that names *which files to read, in which order*, for this specific situation. The agent pulls those files and nothing else. This is retrieval-augmented prompting applied to the *rules themselves*, not just to the codebase.
 
 **A library this size only works because nothing in it is reached by browsing.** Section 3 below describes the router; the property that makes it load-bearing is that it is maintained by rule rather than by discipline — every canon must be reachable from a task class or a categorical group, and every path the router names must resolve on disk. Both are checked on entry to any system-evolution task. **A canon the router does not know about does not exist**, which is a harsher rule than it sounds: it means adding a file to `roles/` is not how you add a rule to LEO.
@@ -131,6 +133,8 @@ There are 22 classes, `TC-00` through `TC-21`. The split is by *what kind of wro
 ## 4. The Chain Protocol — gates, not steps
 
 The core discipline of LEO is that **a phase transition is never automatic.** Every step below is a gate: it requires a concrete artifact, not an assertion, before the chain advances.
+
+![From idea to production: five quality gates — route, model, build, independent gates, clean audit and human release](./.github/assets/leo-five-gates.png)
 
 ```mermaid
 flowchart TD
@@ -300,6 +304,8 @@ Rejecting an `@EVOLVE` proposal is an explicitly valid, healthy outcome — most
 ## 13. Three layers of verification — reflex, gate, clean context
 
 Work is checked three times, by three different things, and each layer catches what the previous one structurally cannot.
+
+![Why the author never grades its own work: reflex, blocking gates, clean-context audit](./.github/assets/leo-three-lines-of-defense.png)
 
 ### Layer 1 — the reflex: the agent greps its own diff
 

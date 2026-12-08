@@ -42,6 +42,8 @@ It has directed four systems: an open-source reference build anyone can clone, a
 | **Opinionated on purpose.** 44 laws, not 4 — "use your judgment" is exactly the instruction that produces context drift at scale | A generic "be a good assistant" prompt |
 | **Text you read, edit and own.** Every rule is a markdown file. You can delete a canon you don't need in five minutes | A black box, a fine-tuned model, or a magic prompt nobody can inspect |
 
+![How LEO prevents context drift: three layers — constitution, task router, artifacts on disk](./.github/assets/leo-three-layers.png)
+
 > **Evaluating this as a business decision?** [`BUSINESS_CASE.md`](./BUSINESS_CASE.md) is the short version: what shipped and in how long, where the money is, and what adoption costs.
 
 ---
@@ -205,32 +207,9 @@ Every role writes to a file, not just to the chat. `docs/artifacts/SAAS_ARCHITEC
 
 ### 6. Gates, not steps
 
-```mermaid
-flowchart TD
-    A["Task"] --> R["@LEAD\nCLASS: TC-xx\nrouter picks the reading set"]
-    R --> B["@LEAD\nfitness · model · foundation · COST tier"]
-    B --> M{"New module or\ndomain change?"}
-    M -->|"yes"| N["@PRINCIPLE MODE: MODEL\ndomain model vs 12 adversaries\n(Law 42)"]
-    M -->|"no"| C["@ARCH / @FRONTEND\nSpine draft"]
-    N --> C
-    C --> D{"AI / Security /\nreachability triggers?"}
-    D -->|"yes"| E["@PRINCIPLE MODE: VERIFY · @AI_ENGINEER · @PENTEST S-0"]
-    D -->|"no"| F["DEV_PROMPTS finalized"]
-    E --> F
-    F --> G["@DEV\nexecutes to-dos, writes code"]
-    G --> RX["REFLEX over its own diff\nasync · motion — literal greps\nreported even at zero"]
-    RX --> H["@QA_ARCH\nbusiness-logic audit"]
-    H -->|"red flag"| G
-    H -->|"green + UI"| I["@QA_VISUAL\nrender & measure\nV1–V21 · X/ST/Y/M detectors"]
-    I -->|"red flag"| G
-    H -->|"green, no UI"| J["@QA"]
-    I -->|"green"| J
-    J --> K["@SEC + @PENTEST S-Wave\n+ @SEO TECH"]
-    K -->|"red flag"| G
-    K -->|"green"| S["SECOND PASS — a human opens a NEW chat\nSP-1 fires per delivered unit, not only here\nSP-2 per stage · SP-3 per batch"]
-    S -->|"finding"| G
-    S -->|"clean"| L["Human reviews\nHuman publishes\n(Law 40)"]
-```
+![From idea to production: five quality gates — route, model, build, independent gates, clean audit and human release](./.github/assets/leo-five-gates.png)
+
+The full gate graph, with every branch and role, is in [`ARCHITECTURE.md` §4](./ARCHITECTURE.md#4-the-chain-protocol--gates-not-steps).
 
 A phase transition is never "the agent said it's done." Every gate needs a file as proof. `roles/LEAD_ANTI_CHECKBOX_PROTOCOL.md` exists specifically to catch the agent asserting completion without evidence.
 
@@ -240,6 +219,8 @@ A phase transition is never "the agent said it's done." Every gate needs a file 
 
 
 ### 7. The second pass — a clean context is the only real auditor
+
+![Why the author never grades its own work: reflex, blocking gates, clean-context audit](./.github/assets/leo-three-lines-of-defense.png)
 
 Layers one and two above are both passed by the session that wrote the code — and that session is the worst possible judge of whether the code is finished. It remembers what it *meant*, so it reads its own intention back out of the file; it already argued itself into every shortcut it took; and it has the whole build in context, which is exactly what makes a hole invisible. `roles/SECOND_PASS_PROTOCOL.md` makes the fix structural: every delivered unit is re-audited in a **new chat that never saw it being built**, given a broad search instruction rather than a narrowed checklist — because a checklist tells the auditor what to find, and an auditor who is told what to find stops looking.
 
